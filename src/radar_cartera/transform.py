@@ -66,7 +66,9 @@ def parse_money(values: pd.Series) -> pd.Series:
     text = values.where(numeric.isna()).astype("string")
     is_negative = text.str.contains("-", regex=False, na=False)
     cleaned = text.str.replace(r"[^\d,]", "", regex=True).str.replace(",", ".", regex=False)
-    cleaned = cleaned.mask(cleaned == "")
+    # Coma antes de punto ('1,234.50') no es formato colombiano: es ilegible, no un monto menor.
+    foreign = text.str.contains(r",.*\.", regex=True, na=False)
+    cleaned = cleaned.mask((cleaned == "") | foreign)
     parsed = pd.to_numeric(cleaned, errors="coerce").astype("float64")
     parsed = parsed.where(~is_negative.to_numpy(dtype=bool), -parsed)
     return numeric.fillna(parsed)
@@ -81,7 +83,17 @@ def parse_dates(values: pd.Series) -> pd.Series:
 
 
 def parse_datetimes(values: pd.Series) -> pd.Series:
-    return pd.to_datetime(values.astype("string").str.strip(), format="ISO8601", errors="coerce")
+    """Fecha y hora ISO en hora de Colombia (UTC-5 todo el año).
+
+    Un valor con zona ('…Z', '…-05:00') se convierte; lo que no empieza por una fecha queda vacío
+    para que lo rechace la regla de calidad en lugar de detener la carga.
+    """
+    text = values.astype("string").str.strip()
+    text = text.where(text.str.match(r"\d{4}-\d{2}-\d{2}", na=False))
+    zoned = text.str.contains(r"T?\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$", regex=True, na=False)
+    local = pd.to_datetime(text.mask(zoned), format="ISO8601", errors="coerce")
+    utc = pd.to_datetime(text.where(zoned), format="ISO8601", errors="coerce", utc=True)
+    return local.fillna(utc.dt.tz_localize(None) - pd.Timedelta(hours=5))
 
 
 def aging_bucket(dias_mora: pd.Series) -> pd.Series:

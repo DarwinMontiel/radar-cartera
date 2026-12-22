@@ -128,7 +128,9 @@ def _in(values: Iterable[str]) -> Callable[[pd.Series], pd.Series]:
 
 
 def _not_duplicated(*cols: str) -> Check:
-    return lambda d: ~d.duplicated(subset=list(cols), keep="first")
+    """Identificador informado y único: un registro sin identificador no se puede cruzar."""
+    keys = list(cols)
+    return lambda d: ~d.duplicated(subset=keys, keep="first") & d[keys].notna().all(axis=1)
 
 
 def validate_all(data: RawData, as_of: date) -> tuple[RawData, QualityReport]:

@@ -5,6 +5,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · [SemVer](
 ## [Sin publicar]
 
 ### Corregido
+- Una celda vacía en un identificador, producto, canal, tasa o nombre de gestor detenía toda la
+  carga. Sin identificador, el registro va a cuarentena; lo demás queda como «Sin …» o vacío. Una
+  prueba daña cada columna de cada archivo para que no vuelva a pasar.
+- Una fecha de gestión con zona horaria o ilegible detenía la carga; ahora se convierte a hora de
+  Colombia o se rechaza.
+- Un monto en formato extranjero (`1,234.50`) se leía como 1,2345; ahora se rechaza.
+- Un archivo sin una columna obligatoria se explica con un mensaje claro, y se aceptan CSV con BOM.
 - El comando del inicio rápido (`cartera run … --db sqlite:///reports/dw.sqlite`) fallaba en un
   clon nuevo porque la carpeta de salida se creaba después de la carga al DW.
 - Un monto como texto con un solo punto de miles y sin símbolo (`150.000`) se leía como 150.
