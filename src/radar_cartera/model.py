@@ -140,7 +140,7 @@ def build_model(data: RawData, as_of: date) -> StarSchema:
             "obligacion_key": obligaciones["id_obligacion"].map(obligacion_key).astype("int64"),
             "id_obligacion": obligaciones["id_obligacion"],
             "cliente_key": obligaciones["id_cliente"].map(cliente_key).astype("int64"),
-            "producto": obligaciones["producto"],
+            "producto": obligaciones["producto"].fillna("Sin producto"),
             "monto_desembolsado": obligaciones["monto_desembolsado"],
             "plazo_meses": obligaciones["plazo_meses"].astype("int64"),
             "tasa_mensual": obligaciones["tasa_mensual"],
@@ -152,7 +152,7 @@ def build_model(data: RawData, as_of: date) -> StarSchema:
         {
             "gestor_key": data.gestores["id_gestor"].map(gestor_key).astype("int64"),
             "id_gestor": data.gestores["id_gestor"],
-            "nombre": data.gestores["nombre"],
+            "nombre": data.gestores["nombre"].fillna("Sin nombre"),
             "equipo": data.gestores["equipo"],
         }
     ).sort_values("gestor_key", ignore_index=True)
@@ -178,7 +178,7 @@ def build_model(data: RawData, as_of: date) -> StarSchema:
             "obligacion_key": pagos["id_obligacion"].map(obligacion_key).astype("int64"),
             "cliente_key": pagos["id_obligacion"].map(ob_cliente).astype("int64"),
             "valor": pagos["valor"],
-            "canal_pago": pagos["canal"],
+            "canal_pago": pagos["canal"].fillna("Sin canal"),
         }
     ).sort_values("id_pago", ignore_index=True)
 
@@ -189,7 +189,7 @@ def build_model(data: RawData, as_of: date) -> StarSchema:
             "fecha_key": date_key(gestiones["fecha_gestion"]),
             "obligacion_key": gestiones["id_obligacion"].map(obligacion_key).astype("int64"),
             "gestor_key": gestiones["id_gestor"].map(gestor_key).astype("int64"),
-            "canal": gestiones["canal"],
+            "canal": gestiones["canal"].fillna("Sin canal"),
             "resultado": gestiones["resultado"],
             "es_contacto": gestiones["resultado"].isin(RESULTADOS_CONTACTO).astype(bool),
             "es_promesa": (gestiones["resultado"] == RESULTADO_PROMESA).astype(bool),

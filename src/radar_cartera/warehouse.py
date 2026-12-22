@@ -71,7 +71,7 @@ dim_obligacion = Table(
     Column("producto", String(40), nullable=False),
     Column("monto_desembolsado", MONEY, nullable=False),
     Column("plazo_meses", Integer, nullable=False),
-    Column("tasa_mensual", Float, nullable=False),
+    Column("tasa_mensual", Float),
     Column("fecha_desembolso", Date, nullable=False),
 )  # fmt: skip
 
@@ -176,6 +176,9 @@ def load(model: StarSchema, engine: Engine) -> dict[str, int]:
     with engine.begin() as conn:
         _drop_views(conn)
         metadata.create_all(conn)
+        if conn.dialect.name == "postgresql":
+            # Bodegas creadas antes de la 1.2: la tasa era obligatoria. Es idempotente.
+            conn.execute(text("ALTER TABLE dim_obligacion ALTER COLUMN tasa_mensual DROP NOT NULL"))
         for table in reversed(LOAD_ORDER):
             conn.execute(delete(table))
         counts = {}

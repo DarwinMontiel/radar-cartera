@@ -237,8 +237,8 @@ docs/                 # arquitectura, KPIs, calidad de datos, ADR
 - [faro-cobranza](https://github.com/DarwinMontiel/faro-cobranza): CRM de cobranza con acuerdos
   de pago y API REST para bots.
 - [vigia-ocr](https://github.com/DarwinMontiel/vigia-ocr): bot con Selenium, OCR y SQL Server.
-- [puente-llm](https://github.com/DarwinMontiel/puente-llm) ·
-  [robot-pedidos-robocorp](https://github.com/DarwinMontiel/robot-pedidos-robocorp) ·
+- [relevo-llm](https://github.com/DarwinMontiel/relevo-llm) ·
+  [taller-de-robots](https://github.com/DarwinMontiel/taller-de-robots) ·
   [tu-amigo-viajero](https://github.com/DarwinMontiel/tu-amigo-viajero)
 
 ## Hoja de ruta
